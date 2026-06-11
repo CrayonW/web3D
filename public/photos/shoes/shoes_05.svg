@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400" viewBox="0 0 300 400">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#c8a890;stop-opacity:0.12"/>
+      <stop offset="100%" style="stop-color:#c8a890;stop-opacity:0.04"/>
+    </linearGradient>
+  </defs>
+  <rect width="300" height="400" fill="url(#bg)" rx="12"/>
+  <rect x="40" y="120" width="220" height="160" rx="8" fill="#c8a890" opacity="0.08" stroke="#c8a890" stroke-width="1.5" stroke-opacity="0.2"/>
+  <text x="150" y="195" text-anchor="middle" font-size="40" fill="#c8a890" opacity="0.5">🩴</text>
+  <text x="150" y="230" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" fill="#c8a890" opacity="0.6">凉拖鞋</text>
+  <text x="150" y="375" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#bbb0b8">📷 待拍摄</text>
+</svg>
