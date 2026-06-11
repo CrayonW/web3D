@@ -2,13 +2,12 @@
 import { ref, watch, onMounted, onUnmounted } from "vue";
 import { NConfigProvider, NMessageProvider, NButton, NIcon } from "naive-ui";
 import { Maximize, Minimize } from "lucide-vue-next";
-import { useWardrobeStore } from "./store/wardrobe";
 import { useMakeupStore } from "./store/makeup";
-import { getItemById } from "./data/wardrobe";
+import { useTryOnStore } from "./store/tryOn";
 import ModelViewer from "./components/ModelViewer/ModelViewer.vue";
-import Wardrobe from "./components/Wardrobe/Wardrobe.vue";
 import Controls from "./components/Controls/Controls.vue";
 import MakeupPanel from "./components/MakeupPanel/MakeupPanel.vue";
+import TryOnPanel from "./components/TryOnPanel/TryOnPanel.vue";
 
 const themeOverrides = {
   common: {
@@ -35,16 +34,16 @@ const spinSpeed = ref(0.5);
 const hasAnimations = ref(false);
 const currentAnimName = ref("");
 
-const activeTab = ref("wardrobe");
+const activeTab = ref("tryon");
 const tabs = [
-  { name: "wardrobe", label: "衣橱", placeholder: "" },
-  { name: "makeup", label: "妆容", placeholder: "口红 · 眼影 · 腮红 · 眉毛" },
-  { name: "hair", label: "发型", placeholder: "发色 · 发型切换" },
-  { name: "skin", label: "皮肤", placeholder: "肤色 · 光泽度 · 粗糙度" },
-  { name: "accessories", label: "面部装饰", placeholder: "耳环 · 项链 · 贴饰" },
+  { name: "tryon", label: "AI试穿" },
+  { name: "makeup", label: "妆容" },
+  { name: "hair", label: "发型" },
+  { name: "skin", label: "皮肤" },
+  { name: "accessories", label: "面部装饰" },
 ];
 
-const sidebarWidth = ref(320);
+const sidebarWidth = ref(380);
 const isResizing = ref(false);
 const isFullscreen = ref(false);
 
@@ -60,7 +59,7 @@ function onResizeStart(e: MouseEvent) {
 function onResizeMove(e: MouseEvent) {
   if (!isResizing.value) return;
   const newWidth = window.innerWidth - e.clientX;
-  sidebarWidth.value = Math.min(Math.max(newWidth, 200), 500);
+  sidebarWidth.value = Math.min(Math.max(newWidth, 320), 560);
 }
 
 function onResizeEnd() {
@@ -147,51 +146,15 @@ function handleUpdateSpinSpeed(speed: number) {
   modelViewerRef.value?.setTurntableSpeed(speed);
 }
 
-// ── Wardrobe → Model Viewer bridge ──
-const wardrobeStore = useWardrobeStore();
+// ── AI try-on / Makeup → Model Viewer bridge ──
+const tryOnStore = useTryOnStore();
 const makeupStore = useMakeupStore();
 
-/**
- * Derive the primary model path from the current store selection.
- * In single mode, returns the path of the most recently selected item.
- * In preset mode, returns the path of the top item (or first non-null).
- * Returns undefined if nothing is selected (will fall back to placeholder).
- */
-function getSelectedModelPath(): string | undefined {
-  const sel = wardrobeStore.selection;
-  // Priority: top > shoes > accessories > bottom (best visual impact for preview)
-  const priority: (keyof typeof sel)[] = [
-    "top",
-    "shoes",
-    "accessories",
-    "bottom",
-  ];
-  for (const key of priority) {
-    const id = sel[key];
-    if (id) {
-      const item = getItemById(id);
-      if (item) return item.path;
-    }
-  }
-  return undefined;
-}
-
-// Watch store selection changes and sync to 3D model
+// Watch AI generation result → load generated 3D model
 watch(
-  () => wardrobeStore.selection,
-  async () => {
-    const path = getSelectedModelPath();
-    await modelViewerRef.value?.setModel(path, true);
-    modelViewerRef.value?.applyAppearance(makeupStore.state);
-  },
-  { deep: true },
-);
-
-// Watch generation result → load generated 3D model
-watch(
-  () => wardrobeStore.genResultPath,
+  () => tryOnStore.generatedModelPath,
   async (path) => {
-    if (path && wardrobeStore.genStatus === "done") {
+    if (path && tryOnStore.status === "done") {
       await modelViewerRef.value?.setModel(path, false);
       modelViewerRef.value?.applyAppearance(makeupStore.state);
     }
@@ -254,7 +217,7 @@ watch(
             </button>
           </div>
           <div class="sidebar-content">
-            <Wardrobe v-if="activeTab === 'wardrobe'" />
+            <TryOnPanel v-if="activeTab === 'tryon'" />
             <MakeupPanel v-else :section="activeTab" />
           </div>
         </aside>

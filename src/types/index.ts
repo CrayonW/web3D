@@ -45,3 +45,31 @@ export interface MakeupState {
   earrings: FaceAccessory
   necklace: FaceAccessory
 }
+
+export type TryOnProductCategory = 'top' | 'bottom' | 'shoes' | 'accessories'
+
+export interface TryOnPhoto {
+  id: string
+  name: string
+  dataUrl: string
+}
+
+export interface TryOnProductLink {
+  category: TryOnProductCategory
+  label: string
+  url: string
+  required: boolean
+}
+
+export interface TryOnGenerationInput {
+  photos: TryOnPhoto[]
+  products: TryOnProductLink[]
+}
+
+export interface TryOnHistoryItem {
+  id: string
+  name: string
+  createdAt: string
+  modelPath: string
+  productSummary: string
+}
